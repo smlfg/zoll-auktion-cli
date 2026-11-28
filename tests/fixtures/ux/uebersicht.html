@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Zoll-Auktion - Auktionsübersicht</title>
+</head>
+<body>
+<main>
+<nav aria-label="Brotkrumen"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="/auktion/auktionsuebersicht.php">Zoll-Auktion</a></li><li class="breadcrumb-item active">Auktionssuche: 2.285 Treffer</li></ol></nav>
+<div id="za-search-filter-section">
+<form action="/auktion/auktionsuebersicht.php" class="za-search-filter" id="filter" method="GET" role="search" aria-label="Suchtreffer filtern">
+<fieldset id="za-filter-search-pattern">
+<legend><label for="n2">Suchbegriff</label></legend>
+<input aria-label="Suchbegriff" class="check_input_per_ajax form-control" id="n2" name="n2" type="search" value="" />
+</fieldset>
+<fieldset id="za-filter-category">
+<legend id="za-category-header">Kategorie</legend>
+<ul class="za-badges-container za-read-more za-read-more-expanded mb-0 list-unstyled" id="za-kategorien_check" data-za-list-id="za-category-list">
+<li><ul class="za-badges-group list-unstyled">
+<li><ul class="za-category-list" id="za-category-list">
+<li>
+<input class="custom-control-input" data-za-cat-chkbox="false" name="n1[]" type="checkbox" value="193" id="category193" disabled="disabled"> <label class="custom-control-label" for="category193">Bekleidung</label>
+<ul>
+<li><input class="custom-control-input" data-za-cat-chkbox="true" data-za-leaf="true" name="n1[]" type="checkbox" value="202" id="category202"> <label class="custom-control-label" for="category202">Accessoires</label></li>
+<li><input class="custom-control-input" data-za-cat-chkbox="true" data-za-leaf="true" name="n1[]" type="checkbox" value="1000" id="category1000"> <label class="custom-control-label" for="category1000">Schuhe</label></li>
+</ul>
+</li>
+<li>
+<input class="custom-control-input" data-za-cat-chkbox="false" name="n1[]" type="checkbox" value="1130" id="category1130" disabled="disabled"> <label class="custom-control-label" for="category1130">Elektronik</label>
+<ul>
+<li>
+<input class="custom-control-input" data-za-cat-chkbox="false" name="n1[]" type="checkbox" value="206" id="category206" disabled="disabled"> <label class="custom-control-label" for="category206">Computer</label>
+<ul>
+<li><input class="custom-control-input" data-za-cat-chkbox="true" data-za-leaf="true" name="n1[]" type="checkbox" value="1107" id="category1107"> <label class="custom-control-label" for="category1107">Notebooks</label></li>
+<li><input class="custom-control-input" data-za-cat-chkbox="true" data-za-leaf="true" name="n1[]" type="checkbox" value="1108" id="category1108"> <label class="custom-control-label" for="category1108">PCs</label></li>
+<li><input class="custom-control-input" data-za-cat-chkbox="true" data-za-leaf="true" name="n1[]" type="checkbox" value="1136" id="category1136"> <label class="custom-control-label" for="category1136">Tablets</label></li>
+</ul>
+</li>
+<li><input class="custom-control-input" data-za-cat-chkbox="true" data-za-leaf="true" name="n1[]" type="checkbox" value="249" id="category249"> <label class="custom-control-label" for="category249">Foto, Optik &amp; Kameras</label></li>
+</ul>
+</li>
+<li>
+<input class="custom-control-input" data-za-cat-chkbox="false" name="n1[]" type="checkbox" value="191" id="category191" disabled="disabled"> <label class="custom-control-label" for="category191">Fahrzeuge</label>
+<ul>
+<li>
+<input class="custom-control-input" data-za-cat-chkbox="false" name="n1[]" type="checkbox" value="1161" id="category1161" disabled="disabled"> <label class="custom-control-label" for="category1161">PKW</label>
+<ul>
+<li><input class="custom-control-input" data-za-cat-chkbox="true" data-za-leaf="true" name="n1[]" type="checkbox" value="216" id="category216"> <label class="custom-control-label" for="category216">Gebrauchtwagen</label></li>
+<li><input class="custom-control-input" data-za-cat-chkbox="true" data-za-leaf="true" name="n1[]" type="checkbox" value="1102" id="category1102"> <label class="custom-control-label" for="category1102">Unfall- &amp; Bastlerfahrzeuge (PKW)</label></li>
+</ul>
+</li>
+<li>
+<input class="custom-control-input" data-za-cat-chkbox="false" name="n1[]" type="checkbox" value="1160" id="category1160" disabled="disabled"> <label class="custom-control-label" for="category1160">Anhänger</label>
+<ul>
+<li><input class="custom-control-input" data-za-cat-chkbox="true" data-za-leaf="true" name="n1[]" type="checkbox" value="220" id="category220"> <label class="custom-control-label" for="category220">Anhänger mit Kugelkupplung</label></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<input class="custom-control-input" data-za-cat-chkbox="false" name="n1[]" type="checkbox" value="198" id="category198" disabled="disabled"> <label class="custom-control-label" for="category198">Freizeit &amp; Sport</label>
+<ul>
+<li><input class="custom-control-input" data-za-cat-chkbox="true" data-za-leaf="true" name="n1[]" type="checkbox" value="1167" id="category1167"> <label class="custom-control-label" for="category1167">E-Bikes</label></li>
+<li><input class="custom-control-input" data-za-cat-chkbox="true" data-za-leaf="true" name="n1[]" type="checkbox" value="1103" id="category1103"> <label class="custom-control-label" for="category1103">Fahrräder &amp; Zubehör</label></li>
+</ul>
+</li>
+<li>
+<input class="custom-control-input" data-za-cat-chkbox="false" name="n1[]" type="checkbox" value="197" id="category197" disabled="disabled"> <label class="custom-control-label" for="category197">Haushalt, Garten &amp; Büro</label>
+<ul>
+<li><input class="custom-control-input" data-za-cat-chkbox="true" data-za-leaf="true" name="n1[]" type="checkbox" value="1152" id="category1152"> <label class="custom-control-label" for="category1152">Büro- &amp; Schreibwaren</label></li>
+</ul>
+</li>
+<li>
+<input class="custom-control-input" data-za-cat-chkbox="false" name="n1[]" type="checkbox" value="1147" id="category1147" disabled="disabled"> <label class="custom-control-label" for="category1147">Möbel</label>
+<ul>
+<li><input class="custom-control-input" data-za-cat-chkbox="true" data-za-leaf="true" name="n1[]" type="checkbox" value="1118" id="category1118"> <label class="custom-control-label" for="category1118">Büromöbel</label></li>
+</ul>
+</li>
+<li>
+<input class="custom-control-input" data-za-cat-chkbox="false" name="n1[]" type="checkbox" value="1143" id="category1143" disabled="disabled"> <label class="custom-control-label" for="category1143">Schmuck, Kunst &amp; Kostbarkeiten</label>
+<ul>
+<li>
+<input class="custom-control-input" data-za-cat-chkbox="false" name="n1[]" type="checkbox" value="1146" id="category1146" disabled="disabled"> <label class="custom-control-label" for="category1146">Schmuck</label>
+<ul>
+<li><input class="custom-control-input" data-za-cat-chkbox="true" data-za-leaf="true" name="n1[]" type="checkbox" value="242" id="category242"> <label class="custom-control-label" for="category242">hochwertiger Schmuck</label></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<input class="custom-control-input" data-za-cat-chkbox="false" name="n1[]" type="checkbox" value="199" id="category199" disabled="disabled"> <label class="custom-control-label" for="category199">Spielwaren &amp; Modellbau</label>
+</li>
+<li>
+<input class="custom-control-input" data-za-cat-chkbox="false" name="n1[]" type="checkbox" value="1150" id="category1150" disabled="disabled"> <label class="custom-control-label" for="category1150">Tabakwaren &amp; Alkohol</label>
+<ul>
+<li><input class="custom-control-input" data-za-cat-chkbox="true" data-za-leaf="true" name="n1[]" type="checkbox" value="243" id="category243"> <label class="custom-control-label" for="category243">Uhren</label></li>
+</ul>
+</li>
+<li>
+<input class="custom-control-input" data-za-cat-chkbox="false" name="n1[]" type="checkbox" value="196" id="category196" disabled="disabled"> <label class="custom-control-label" for="category196">Werkzeuge &amp; Maschinen</label>
+<ul>
+<li><input class="custom-control-input" data-za-cat-chkbox="true" data-za-leaf="true" name="n1[]" type="checkbox" value="1154" id="category1154"> <label class="custom-control-label" for="category1154">Werkzeug &amp; Zubehör</label></li>
+</ul>
+</li>
+</ul></li>
+</ul></li>
+</ul>
+</fieldset>
+<fieldset id="za-filter-plz"><legend>Umkreis</legend>
+<div class="form-group form-row">
+<label class="col-form-label col-sm-5" for="n6">Postleitzahl</label>
+<div class="col-sm-7"><input class="check_input_per_ajax form-control" id="n6" maxlength="5" name="n6" type="text" value="" /></div>
+</div>
+<div class="form-group form-row">
+<label class="col-form-label col-sm-5" for="n4">Umkreis</label>
+<div class="col-sm-7">
+<select id="n4" name="n4" class="form-control custom-select">
+<option value="-">ohne</option>
+<option value="1">20&nbsp;km</option>
+<option value="2" selected="selected">50&nbsp;km</option>
+<option value="3">100&nbsp;km</option>
+<option value="4">250&nbsp;km</option>
+<option value="5">500&nbsp;km</option>
+<option value="6">&gt;&nbsp;500&nbsp;km</option>
+</select>
+</div>
+</div>
+</fieldset>
+<fieldset id="za-filter-price"><legend>Preis in EUR</legend>
+<div class="form-group form-row">
+<div class="col-5"><input aria-label="von" class="check_input_per_ajax form-control" id="n8" name="n8" type="text" value="" /></div>
+<div class="col-2 text-center"><label class="col-form-label" for="n7">bis</label></div>
+<div class="col-5"><input class="check_input_per_ajax form-control" id="n7" name="n7" type="text" value="" /></div>
+</div>
+</fieldset>
+<input type="hidden" name="s" value="12" />
+<input type="submit" name="n0" value="search" id="filter-btn-send" />
+</form>
+</div>
+</main>
+</body>
+</html>
