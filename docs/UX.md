@@ -1,92 +1,131 @@
-# UX-Spec: kurstool
+# UX-Spec: zollauktion
 
-Diese Datei ist die Vorlage für `docs/UX.md` in jedem neuen Repo. Sie wird vor der ersten Codezeile ausgefüllt. Alle Befehle sind so abtippbar, wie ein Mensch sie im Terminal eingibt. Beispielwerte (Tool `kurstool`, Kursnummern, Mails auf `.invalid`) werden durch die echten Werte des Projekts ersetzt.
-
-Ablauf beim Ausfüllen:
-
-1. Website live öffnen und die drei wichtigsten Aufgaben eines Menschen heraussuchen.
-2. Jede Aufgabe als Sitzung mitschreiben: Befehl, Eingabe, erwartete Ausgabe.
-3. Lesende Routen und alle Formularschritte der schreibenden Aktion ergänzen.
-4. Fixtures unter `tests/fixtures/ux/` ablegen.
-5. `python tests/harness/ux_check.py --spec-only` laufen lassen; erst bei grünem UX01 weiterbauen.
+`zollauktion` macht die öffentlichen Behördenauktionen von zoll-auktion.de im Terminal
+durchsuchbar: Fahrzeuge, IT, Werkzeug, Fahrräder, Schmuck und mehr. Das Werkzeug ist
+ausschließlich lesend; es gibt keinen Login, keine Gebote und keine schreibenden
+Web-Aktionen. Alle Befehle sind so abtippbar, wie ein Mensch sie im Terminal eingibt.
 
 ## Meta
 
-Das Meta-Objekt benennt den Befehlsnamen im PATH, den Installationsbefehl und alle Umgebungsvariablen. `base_url_env` ist Pflicht, sobald es Routen oder Formsteps gibt. `credential_env` führt dazu, dass das Tool einen `login`-Befehl haben muss.
-
 ```ux-meta
-{"tool": "kurstool",
- "install": "pipx install git+https://github.com/smlfg/kurstool-cli",
- "base_url_env": "KURSTOOL_BASE_URL",
- "env": {"KURSTOOL_STATUSGRUPPE": "studierende"},
- "credential_env": ["KURSTOOL_LOGIN_USER", "KURSTOOL_LOGIN_PASSWORD"]}
+{"tool": "zollauktion",
+ "install": "pipx install git+https://github.com/smlfg/zoll-auktion-cli",
+ "base_url_env": "ZOLLAUKTION_BASE_URL",
+ "env": {"ZOLLAUKTION_HEUTE": "2026-11-28"}}
 ```
 
 ## Sitzungen
 
-Jede Sitzung ist eine Nutzer-Aufgabe. Es müssen mindestens drei sein, darunter Login, Suche per Name und eine schreibende Aktion. `$` ist ein Befehl, `>` eine Eingabe, `<` eine erwartete Ausgabe und `!` der erwartete Exit-Code. Der Installationsbefehl wird von der Harness durch eine lokale Installation in ein frisches venv ersetzt.
+### Installation und erste Suche
 
-### Installation und Login
-
-Der Login fragt im Terminal interaktiv nach Benutzer und Passwort. Das Passwort wird nicht angezeigt und nicht gespeichert; die Sitzung landet im Schlüsselbund oder in einer Datei mit Rechten 0600. Die Zugangsdaten stammen aus einem Testkonto, nie aus echten Daten.
+Die Installation legt den Befehl `zollauktion` in den PATH. Die erste Suche nimmt den
+Stichwortbegriff positional und schränkt über Postleitzahl und Umkreis ein.
 
 ```ux-session
-$ pipx install git+https://github.com/smlfg/kurstool-cli
-< kurstool
-$ kurstool login
-< Benutzer:
-> max.mustermann@example.invalid
-< Passwort:
-> geheim
-< Login erfolgreich
+$ pipx install git+https://github.com/smlfg/zoll-auktion-cli
+$ zollauktion suche Fahrrad --plz 74072 --umkreis 50
+< 2 Treffer (Seite 1/1)
+< 1) 1 E-Bike, Marke Fischer EM 1725, gebraucht, 27,5 Zoll (ID 990690)
+<    74072 Heilbronn · 202,00 € · 28 Gebote · endet in 1 T 1 Std 48 Min
+< 2) 1 Citybike, Marke Beispiel, 28 Zoll (ID 990691)
+<    74076 Heilbronn · 120,00 € · 5 Gebote · endet in 2 T 3 Std
 ! exit 0
 ```
 
-### Kurse nach Namen suchen
+### Suche mit Kategorie, Preis und Sortierung
 
-Der Suchbegriff ist positional. Die Ausgabe zeigt Namen und Kursnummer, damit ein Mensch ohne Nachschlagen weiterarbeiten kann.
+Die Kategorie wird per Name angegeben, nie als interne Nummer. Mehrere Filter lassen
+sich kombinieren; die Ausgabe nennt die aktive Sortierung.
 
 ```ux-session
-$ kurstool search volleyball
-< 1) Volleyball Anfänger (Kurs 32304)
-< 2) Volleyball Fortgeschritten (Kurs 32305)
+$ zollauktion suche Apple --kategorie Notebooks --max-preis 500 --sortierung preis
+< 1 Treffer (Seite 1/1, Sortierung: Preis aufsteigend)
+< 1) 1 Apple MacBook Pro 15 Zoll A1707 (ID 991443)
+<    55131 Mainz · 165,00 € · 18 Gebote · endet in 2 T 6 Std 16 Min
 ! exit 0
 ```
 
-### Kurs verbindlich buchen
+### Auktionsdetails per Name anzeigen
 
-Die schreibende Aktion zeigt zuerst Kurs, Ort und Preis. Danach fragt sie mit Default Nein. Erst nach `j` werden alle Formularschritte bis zur endgültigen Bestätigung gesendet. Bei `N` endet der Befehl ohne Request an einen Schritt ohne `before_confirm`.
+`zeige` akzeptiert eine ID oder einen Suchbegriff. Bei einem eindeutigen Treffer werden
+Gebot, Gebotsanzahl, Ende, Standort, anbietende Behörde und Beschreibung angezeigt.
 
 ```ux-session
-$ kurstool book "Volleyball Anfänger"
-< Kurs: Volleyball Anfänger (32304)
-< Ort: Sporthalle Nord
-< Preis: 25,00 EUR
-< Buchung verbindlich? [j/N]
-> j
-< Buchung bestätigt
-< Bestätigungsnummer: KB-2026-0042
+$ zollauktion zeige "Ssangyong Rexton"
+< 1 Ssangyong Rexton (ID 988159)
+< Aktuelles Gebot: 4.650,00 €
+< Gebote: 26
+< Ende: Sa., 28.11.2026 - 18:00 Uhr (noch 8 Std 18 Min)
+< Standort: 12345 Beispielstadt
+< Anbieter: Stadt Beispielstadt
+< Beschreibung:
+< Gebrauchtes Fahrzeug, Baujahr 2011, 2,7 l Diesel, 165.000 km, Bastlerfahrzeug.
+! exit 0
+```
+
+### Auktionen, die bald enden
+
+`endet-bald` sucht optional nach einem Stichwort und filtert clientseitig auf die
+Restlaufzeit. Die Ausgabe nennt die Restzeit in Tagen, Stunden und Minuten.
+
+```ux-session
+$ zollauktion endet-bald MacBook --stunden 24
+< Endet in den nächsten 24 Stunden: 1 Treffer
+< 1) 1 Apple MacBook Pro 15 Zoll A1707 (ID 991443)
+<    55131 Mainz · 165,00 € · endet in 5 Std 10 Min
+! exit 0
+```
+
+### Gespeicherte Suche beobachten
+
+`watch` merkt sich den Ausgangsstand einer Suche. Der erste Aufruf speichert die
+aktuellen IDs, der zweite Aufruf meldet nur neue Treffer seit dem letzten Aufruf.
+
+```ux-session
+$ zollauktion watch Transporter --max-preis 5000
+< Ausgangsstand gespeichert: 1 Treffer (Transporter, max. 5.000 €)
+$ zollauktion watch Transporter --max-preis 5000
+< Keine neuen Treffer seit dem letzten Aufruf.
+! exit 0
+```
+
+### Kategorien anzeigen
+
+`kategorien` listet die wählbaren Kategorien mit ihren Namen. Die Namen können direkt
+als `--kategorie` verwendet werden.
+
+```ux-session
+$ zollauktion kategorien
+< Kategorien:
+< - Elektronik
+< - Fahrzeuge
+< - Freizeit & Sport
+< - Werkzeuge & Maschinen
 ! exit 0
 ```
 
 ## Lesende Routen
 
-Hier stehen alle Routen, die die Sitzungen gegen den Fake-Server brauchen. `path` wird ohne Querystring exakt verglichen; `query_contains` ist optional. Der Login ist ein POST, löst aber keine Buchung aus und gehört deshalb zu den lesenden Routen. Die Antwortdateien liegen relativ zum Repo.
+Alle Sitzungen nutzen ausschließlich GET-Anfragen an die Auktionsübersicht und die
+Detailseite. Die Suche ist ein GET-Formular (`n0=search`, `n2` Stichwort, `n1[]`
+Kategorie, `n6` PLZ, `n4` Umkreis, `n7` Maximalpreis, `s` Sortierung). Die
+Detailseite akzeptiert eine beliebige Slug vor der numerischen ID; für reine
+ID-Aufrufe wird `x` verwendet. Die Übersicht wird zusätzlich zum Auflösen von
+Kategorienamen geladen und steht deshalb als letzte Route ohne `query_contains`.
 
 ```ux-routes
-[{"method":"POST","path":"/login","response":"tests/fixtures/ux/login_erfolg.html","status":200,"content_type":"text/html; charset=utf-8"},
- {"method":"GET","path":"/kurse","query_contains":"volleyball","response":"tests/fixtures/ux/kurse.html","status":200,"content_type":"text/html; charset=utf-8"},
- {"method":"GET","path":"/kurse/32304","response":"tests/fixtures/ux/kurs_32304.html","status":200,"content_type":"text/html; charset=utf-8"}]
+[{"method":"GET","path":"/auktion/auktionsuebersicht.php","query_contains":"n2=Fahrrad","response":"tests/fixtures/ux/suche_fahrrad.html","status":200,"content_type":"text/html; charset=utf-8"},
+ {"method":"GET","path":"/auktion/auktionsuebersicht.php","query_contains":"n2=Apple","response":"tests/fixtures/ux/suche_apple.html","status":200,"content_type":"text/html; charset=utf-8"},
+ {"method":"GET","path":"/auktion/auktionsuebersicht.php","query_contains":"n2=Ssangyong","response":"tests/fixtures/ux/suche_rexton.html","status":200,"content_type":"text/html; charset=utf-8"},
+ {"method":"GET","path":"/auktion/auktionsuebersicht.php","query_contains":"n2=MacBook","response":"tests/fixtures/ux/suche_macbook.html","status":200,"content_type":"text/html; charset=utf-8"},
+ {"method":"GET","path":"/auktion/auktionsuebersicht.php","query_contains":"n2=Transporter","response":"tests/fixtures/ux/suche_transporter.html","status":200,"content_type":"text/html; charset=utf-8"},
+ {"method":"GET","path":"/auktion/produkt/1_Ssangyong_Rexton/988159","response":"tests/fixtures/ux/detail_rexton.html","status":200,"content_type":"text/html; charset=utf-8"},
+ {"method":"GET","path":"/auktion/produkt/x/988159","response":"tests/fixtures/ux/detail_rexton.html","status":200,"content_type":"text/html; charset=utf-8"},
+ {"method":"GET","path":"/auktion/auktionsuebersicht.php","response":"tests/fixtures/ux/uebersicht.html","status":200,"content_type":"text/html; charset=utf-8"}]
 ```
 
-## Formularschritte der schreibenden Aktion
+## Keine Formularschritte
 
-Die Liste enthält ALLE Requests in Reihenfolge, bis die Buchung endgültig bestätigt ist. `sends` nennt Feldnamen, die im Body vorkommen müssen; ein `*` am Ende erlaubt Präfix-Treffer. `before_confirm: true` ist nur für Schritte erlaubt, die vor der `[j/N]`-Frage laufen und nichts verbindlich auslösen, zum Beispiel das Öffnen des Formulars. `live: erkundet` heißt lesend auf der echten Seite gesehen, `live: synthetisch` heißt nachgebaut und als solches markiert.
-
-```ux-formsteps
-[{"id":"formular_oeffnen","method":"POST","path":"/buchen/32304","sends":["kurs_id"],"response":"tests/fixtures/ux/buchen_formular.html","before_confirm":true,"live":"erkundet"},
- {"id":"teilnehmerdaten","method":"POST","path":"/buchen/32304","sends":["vorname","nachname","email","statusgruppe"],"response":"tests/fixtures/ux/buchen_uebersicht.html","live":"synthetisch"},
- {"id":"verbindlich","method":"POST","path":"/buchen/32304","sends":["bestaetigungstoken"],"response":"tests/fixtures/ux/buchen_bestaetigt.html","final":true,"live":"synthetisch"}]
-```
-
-Der letzte Schritt trägt `"final": true`. Fehlt ein Schritt oder endet die Aktion nach dem ersten Request, meldet `ux_check.py` UX08 und `ux_session.py` bricht den Lauf ab. Beide Gates müssen grün sein, bevor der Build als fertig gilt.
+Das Werkzeug ist rein lesend. Es gibt keine schreibende Aktion, keine Bestätigung mit
+`[j/N]`, keine Anmeldung und damit auch keine `ux-formsteps`. Ein `ux-formsteps`-Block
+fehlt bewusst; das UX-Gate überspringt die schreibenden Prüfungen (UX07/UX08/UX09).
