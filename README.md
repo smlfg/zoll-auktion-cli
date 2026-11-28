@@ -1,34 +1,49 @@
-# cli-mcp-template
-Project template for CLIs and MCP servers with the shared test suite
+# zollauktion
 
-> **Hinweis:** Die Fabrik, die aus dieser Vorlage Werkzeuge baut (Workflow, UX-Gate, Pipeline), liegt jetzt in [smlfg/software-factory](https://github.com/smlfg/software-factory). Die Vorlage selbst bleibt vorerst hier.
+Behördenauktionen von [zoll-auktion.de](https://www.zoll-auktion.de/) im Terminal:
+Fahrzeuge, IT, Werkzeug, Fahrräder, Schmuck und mehr durchsuchen, Details ansehen,
+„endet bald“ filtern und gespeicherte Suchen beobachten. Rein lesend – kein Login,
+keine Gebote, keine schreibenden Aktionen.
 
-## Schritt 0: UX-Spec zuerst
+## Schnellstart
 
-Der komplette Ablauf steht in [agent-learnings/WORKFLOW.md](https://github.com/smlfg/agent-learnings/blob/main/WORKFLOW.md).
+```bash
+pipx install git+https://github.com/smlfg/zoll-auktion-cli
+zollauktion suche Fahrrad --plz 74072 --umkreis 50
+zollauktion suche Apple --kategorie Notebooks --max-preis 500 --sortierung preis
+zollauktion zeige "Ssangyong Rexton"
+zollauktion endet-bald MacBook --stunden 24
+zollauktion watch Transporter --max-preis 5000
+zollauktion kategorien
+```
 
-1. Vor jeder Codezeile `docs/UX.md` ausfüllen (Vorlage liegt hier): die 3 wichtigsten Nutzer-Aufgaben als abtippbare Terminal-Sitzungen (pipx-Installation, `<tool> login`, Suche per Name, schreibende Aktion bis zur letzten Seite mit `[j/N]`), dazu alle live erkundeten Formularschritte und Fixtures unter `tests/fixtures/ux/`.
-2. Spec prüfen: `python3 tests/harness/ux_spec.py docs/UX.md`
-3. Gate nach dem Bau (beide müssen grün sein, sonst ist der Build nicht fertig):
-   - `python3 tests/harness/ux_check.py .` (UX-Lint UX01–UX08)
-   - `python3 tests/harness/ux_session.py .` (spielt die Sitzungen im Pseudo-Terminal gegen einen Fake-Server durch und prüft, dass ALLE Formularschritte gesendet werden)
+## Befehle
 
-`tests/harness/` wird unverändert aus agent-learnings übernommen.
+- `zollauktion suche STICHWORT [--kategorie NAME] [--max-preis EUR] [--plz PLZ --umkreis KM] [--endet-in STUNDEN] [--sortierung ende|preis|neu] [--limit N]`
+  – Stichwortsuche mit Filtern; Kategorien per Name, nie als interne Nummer.
+- `zollauktion zeige ID|STICHWORT [--erster]`
+  – Details einer Auktion; mehrere Treffer werden im TTY zur Auswahl gestellt.
+- `zollauktion endet-bald [STICHWORT] [--stunden N]`
+  – Auktionen, deren Restlaufzeit unter dem Grenzwert liegt.
+- `zollauktion watch STICHWORT [Filter]`
+  – speichert den Ausgangsstand und meldet beim nächsten Aufruf nur neue IDs.
+- `zollauktion kategorien`
+  – listet die wählbaren Kategorienamen.
+- `zollauktion config plz 74072` / `zollauktion config umkreis 50`
+  – dauerhafte Voreinstellungen für Suche und `watch`.
 
-## Pflichtregel: Bedienbarkeit für Menschen
+## Ausgabe und Konfiguration
 
-Jede CLI muss für Menschen bedienbar sein: `login`-Kommando statt nur Env, Namen statt IDs, interaktive Bestätigung im TTY, `--confirm` nur für Agenten, README-Schnellstart.
+Im Terminal erscheint eine lesbare Ausgabe mit Preis in Euro und menschlicher
+Restzeit („noch 2 T 4 Std“). Mit `--json` oder wenn stdout kein Terminal ist, liefert
+das Werkzeug JSON. Fehler nennen den nächsten Schritt und enden ohne Traceback.
 
-- `login` fragt im Terminal interaktiv (Passwort per getpass) und speichert im Schlüsselbund oder in einer Config-Datei mit 0600; dazu `logout` und `whoami`/`status` ohne Passwort-Ausgabe. Env-Variablen überschreiben die Config (für Agenten).
-- Namen/Freitext positional (`tool book volleyball`, `tool search fahrrad`); mehrere Treffer → nummerierte Auswahl im TTY, ohne TTY Liste + Exit Usage.
-- Schreibende Aktionen: im TTY „… verbindlich? [j/N]“; `--confirm`/`--yes` nur für Agenten; ohne TTY und ohne Flag kein Request.
-- Terminal-Ausgabe lesbar; JSON mit `--json` oder wenn stdout kein Terminal ist.
-- Fehler nennen den nächsten Schritt, keine Tracebacks bei EOF/Strg+C/fehlender optionaler Abhängigkeit.
-- README beginnt mit „Schnellstart“: `pipx install git+https://github.com/smlfg/<repo>`, Login, ein typischer Befehl.
+Die Basis-URL lässt sich für Tests über `ZOLLAUKTION_BASE_URL` überschreiben.
+Konfiguration und Watch-Zustand liegen unter `~/.config/zoll-auktion-cli` bzw.
+`~/.local/state/zoll-auktion-cli` (Dateien 0600, Ordner 0700); der Cache liegt unter
+`~/.cache/zoll-auktion-cli` (5 Minuten). Es wird höchstens ein Request pro Sekunde
+gesendet.
 
-### Pflicht-QA-Prüfpunkt „Bedienbarkeit für Menschen“
+## Lizenz
 
-1. Frisch per `pipx install git+…` installieren, Befehl direkt im PATH aufrufen.
-2. Haupt-Use-Case nur mit `--help` im Pseudo-Terminal (`script -qc "…" /dev/null`) durchspielen: `login` interaktiv, Suche per Name, Bestätigungsfrage mit „N“ → nichts gesendet.
-3. Ohne Login: Fehlermeldung nennt `tool login`.
-4. FAIL, wenn eine Kernaktion nur über Env-Variablen, interne IDs oder `--confirm` erreichbar ist.
+MIT – Copyright smlfg
