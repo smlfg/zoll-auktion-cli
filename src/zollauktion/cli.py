@@ -319,7 +319,12 @@ def _cmd_suche(args, json_mode: bool) -> int:
     plz, umkreis = _resolve_effective_location(args)
     _validate_common(args, plz=plz, umkreis=umkreis)
     sortierung = args.sortierung or "ende"
-    fetch_limit = 100 if args.endet_in else args.limit
+    # Bei --endet-in zuerst nach Auktionsende laden: nur so enthält die
+    # Treffermenge die bald endenden Auktionen, die der clientseitige
+    # Restzeitfilter braucht. Erst danach wird die gewünschte Sortierung
+    # angewendet.
+    fetch_sortierung = "ende" if args.endet_in is not None else sortierung
+    fetch_limit = 100 if args.endet_in is not None else args.limit
     with Client() as client:
         category_ids, category_names = _resolve_categories(client, args.kategorie)
         result = client.search(
@@ -328,7 +333,7 @@ def _cmd_suche(args, json_mode: bool) -> int:
             max_preis=args.max_preis,
             plz=plz,
             umkreis=umkreis,
-            sortierung=sortierung,
+            sortierung=fetch_sortierung,
             limit=fetch_limit,
         )
     treffer = _apply_filters(
