@@ -11,7 +11,7 @@ keine Gebote, keine schreibenden Aktionen.
 pipx install git+https://github.com/smlfg/zoll-auktion-cli
 zollauktion suche Fahrrad --plz 74072 --umkreis 50
 zollauktion suche Apple --kategorie Notebooks --max-preis 500 --sortierung preis
-zollauktion zeige "Ssangyong Rexton"
+zollauktion zeige 988159
 zollauktion endet-bald MacBook --stunden 24
 zollauktion watch Transporter --max-preis 5000
 zollauktion kategorien

@@ -45,10 +45,11 @@ $ zollauktion suche Apple --kategorie Notebooks --max-preis 500 --sortierung pre
 ! exit 0
 ```
 
-### Auktionsdetails per Name anzeigen
+### Auktionsdetails per Name oder ID anzeigen
 
 `zeige` akzeptiert eine ID oder einen Suchbegriff. Bei einem eindeutigen Treffer werden
 Gebot, Gebotsanzahl, Ende, Standort, anbietende Behörde und Beschreibung angezeigt.
+Die numerische ID funktioniert auch bei bereits beendeten Auktionen.
 
 ```ux-session
 $ zollauktion zeige "Ssangyong Rexton"
@@ -60,6 +61,9 @@ $ zollauktion zeige "Ssangyong Rexton"
 < Anbieter: Stadt Beispielstadt
 < Beschreibung:
 < Gebrauchtes Fahrzeug, Baujahr 2011, 2,7 l Diesel, 165.000 km, Bastlerfahrzeug.
+$ zollauktion zeige 988159
+< 1 Ssangyong Rexton (ID 988159)
+< Aktuelles Gebot: 4.650,00 €
 ! exit 0
 ```
 

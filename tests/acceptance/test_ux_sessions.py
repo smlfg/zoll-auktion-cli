@@ -91,6 +91,16 @@ def test_zeige_per_name_zeigt_details(fake, env):
     assert "/auktion/produkt/1_Ssangyong_Rexton/988159" in paths
 
 
+def test_zeige_per_id_zeigt_details(fake, env):
+    code, out = support.run_tty(env, ["zeige", "988159"])
+    assert code == 0, out
+    assert "1 Ssangyong Rexton (ID 988159)" in out
+    assert "Aktuelles Gebot: 4.650,00 €" in out
+
+    paths = [record.path for record in fake.requests]
+    assert "/auktion/produkt/x/988159" in paths
+
+
 def test_endet_bald_filtert_restlaufzeit(fake, env):
     code, out = support.run_tty(env, ["endet-bald", "MacBook", "--stunden", "24"])
     assert code == 0, out
