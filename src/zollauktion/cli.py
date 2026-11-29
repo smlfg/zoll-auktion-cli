@@ -47,7 +47,7 @@ def build_parser() -> Parser:
     suche.add_argument("--plz", metavar="PLZ", help="fünfstellige Postleitzahl")
     suche.add_argument("--umkreis", type=int, metavar="KM", help="Umkreis in Kilometern, nur mit --plz")
     suche.add_argument("--endet-in", type=int, metavar="STUNDEN", help="nur Auktionen, die in so vielen Stunden enden")
-    suche.add_argument("--sortierung", choices=SORT_KEYS, default="ende", help="Sortierung der Treffer")
+    suche.add_argument("--sortierung", choices=SORT_KEYS, default=None, help="Sortierung der Treffer (Default: ende)")
     suche.add_argument("--limit", type=int, default=20, metavar="N", help="höchstens N Treffer (1-100)")
     _add_json(suche)
 
@@ -318,6 +318,7 @@ def _detail_text(detail: Detail) -> list[str]:
 def _cmd_suche(args, json_mode: bool) -> int:
     plz, umkreis = _resolve_effective_location(args)
     _validate_common(args, plz=plz, umkreis=umkreis)
+    sortierung = args.sortierung or "ende"
     fetch_limit = 100 if args.endet_in else args.limit
     with Client() as client:
         category_ids, category_names = _resolve_categories(client, args.kategorie)
@@ -327,14 +328,14 @@ def _cmd_suche(args, json_mode: bool) -> int:
             max_preis=args.max_preis,
             plz=plz,
             umkreis=umkreis,
-            sortierung=args.sortierung,
+            sortierung=sortierung,
             limit=fetch_limit,
         )
     treffer = _apply_filters(
         result.treffer,
         max_preis=args.max_preis,
         endet_in=args.endet_in,
-        sortierung=args.sortierung,
+        sortierung=sortierung,
     )[: args.limit]
     result = SearchResult(
         treffer=treffer,
@@ -343,10 +344,10 @@ def _cmd_suche(args, json_mode: bool) -> int:
         total=result.total,
     )
     if json_mode:
-        _emit(_search_payload(result, args.sortierung), True, [])
+        _emit(_search_payload(result, sortierung), True, [])
     else:
-        explicit_sort = args.sortierung != "ende"
-        for line in _search_text(result, sortierung=args.sortierung if explicit_sort else None):
+        explicit_sort = args.sortierung is not None
+        for line in _search_text(result, sortierung=sortierung if explicit_sort else None):
             print(line)
     return 0
 
