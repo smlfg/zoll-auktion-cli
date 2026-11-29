@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zoll-auktion-cli"
+version = "0.1.0"
+description = "Behördenauktionen von zoll-auktion.de im Terminal durchsuchen und beobachten"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [
+  {name = "smlfg", email = "186922365+smlfg@users.noreply.github.com"},
+]
+dependencies = [
+  "httpx>=0.24",
+]
+
+[project.urls]
+Homepage = "https://github.com/smlfg/zoll-auktion-cli"
+Repository = "https://github.com/smlfg/zoll-auktion-cli"
+
+[project.scripts]
+zollauktion = "zollauktion.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
