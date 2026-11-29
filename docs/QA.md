@@ -3,23 +3,26 @@
 - Datum: 29.11.2026
 - Version: `zollauktion 0.1.0`
 - Commit: `a3782fc` (`docs(ux): UX-Gate-Bericht`, `origin/main`)
+- Nachprüfung: `cdd1fef` (Fixes `d9c5ad2`, `cdd1fef`), live erneut ausgeführt am 29.11.2026
 - Installation: frisch per `pipx install git+https://github.com/smlfg/zoll-auktion-cli`
   in `scratch/pipx` (Protokoll: `scratch/qa/pipx-install.log`), Aufruf ausschließlich
   über `PATH=$PWD/scratch/pipx/bin:$PATH`.
 - Umgebung: `HOME`/`XDG_*` unter `scratch/qa/live-home`, Pseudo-Terminal mit
   `script -q -c`, Live-Quelle `https://www.zoll-auktion.de` nur lesend (GET).
 - Fake-Server: `tests/harness/fake_server.py` mit den Routen aus `docs/UX.md`.
-- Testsuite: `scratch/venv/bin/pytest -q` – 51 passed.
+- Testsuite: `scratch/venv/bin/pytest -q` – 55 passed (nach Nachprüfung).
 
 ## Ergebnis
 
-**60 OK / 63 Prüfungen. 3 FAIL (1 Doku, 2 Code mit gemeinsamer Ursache).**
+**63 OK / 63 Prüfungen. 0 FAIL (3 nach Fix nachgeprüft).**
 
-Die beiden Code-FAILs haben dieselbe Ursache: Bei `--endet-in` wird vor dem
+Die beiden Code-FAILs hatten dieselbe Ursache: Bei `--endet-in` wurde vor dem
 clientseitigen Restzeitfilter nur `limit` (maximal 100) Treffer in der
-gewünschten Sortierung geladen. Bei `--sortierung preis` oder `neu` sind das
-nicht die bald endenden Auktionen; der Filter sieht daher nur einen Ausschnitt
-und liefert zu wenige oder gar keine Treffer.
+gewünschten Sortierung geladen. Bei `--sortierung preis` oder `neu` waren das
+nicht die bald endenden Auktionen. Behoben in `d9c5ad2`: Bei `--endet-in` wird
+jetzt immer nach Auktionsende geladen, danach gefiltert und erst dann die
+gewünschte Sortierung angewendet. Der Doku-FAIL (README-Beispiel) ist in
+`cdd1fef` auf die stabile Auktions-ID umgestellt.
 
 ## Prüfungen
 
@@ -28,7 +31,7 @@ und liefert zu wenige oder gar keine Treffer.
 | 1 | pipx-Installation | `pipx install git+https://github.com/smlfg/zoll-auktion-cli` | Installation 0.1.0, Befehl im PATH | OK | `installed package zoll-auktion-cli 0.1.0`; `zollauktion --version` → `zollauktion 0.1.0` |
 | 2 | Schnellstart 1 | `zollauktion suche Fahrrad --plz 74072 --umkreis 50` | Exit 0, plausible Treffer oder leer | OK | Exit 0, `Keine Treffer.`; 500-km-Kontrolle: nächster Treffer 53 km |
 | 3 | Schnellstart 2 | `zollauktion suche Apple --kategorie Notebooks --max-preis 500 --sortierung preis` | Treffer ≤ 500 €, nach Preis | OK | 3 Treffer: 220,00 / 300,00 / 410,00 € |
-| 4 | Schnellstart 3 | `zollauktion zeige "Ssangyong Rexton"` | Details der Auktion | FAIL | Exit 1, `nicht gefunden`; Auktion 988159 ist beendet, die Suche listet nur aktive Auktionen |
+| 4 | Schnellstart 3 | `zollauktion zeige 988159` | Details der Auktion | OK (nach Fix cdd1fef) | Live: Ssangyong Rexton, `beendet: true`, 9.500,00 €, 70 Gebote; README-Beispiel auf stabile ID umgestellt |
 | 5 | Schnellstart 4 | `zollauktion endet-bald MacBook --stunden 24` | Exit 0, plausible Treffer oder leer | OK | Exit 0, 0 Treffer; nächster MacBook endet in ~35 Std (72-Std-Lauf: 3 Treffer) |
 | 6 | Schnellstart 5 | `zollauktion watch Transporter --max-preis 5000` (2×) | Ausgangsstand, dann keine neuen | OK | `Ausgangsstand gespeichert: 20 Treffer`; danach `Keine neuen Treffer` |
 | 7 | Schnellstart 6 | `zollauktion kategorien` | Kategorienamen | OK | 16 Hauptkategorien, Exit 0 |
@@ -53,8 +56,8 @@ und liefert zu wenige oder gar keine Treffer.
 | 26 | Umlaut-Suche | `zollauktion suche Zündapp --json` | Treffer, keine Encoding-Fehler | OK | 3 Treffer |
 | 27 | Leere Suche | `zollauktion suche xyzzyqwertyuiop --json` | 0 Treffer, Exit 0 | OK | `{"anzahl": 0, "treffer": []}` |
 | 28 | Endet-in, Default-Sortierung | `zollauktion suche Fahrrad --endet-in 48 --limit 100 --json` | alle Treffer ≤ 48 h | OK | 35 Treffer, max. ≤ 48 h |
-| 29 | Endet-in + Preis-Sortierung | `zollauktion suche gebraucht --endet-in 72 --sortierung preis --limit 100 --json` | bis 100 Treffer ≤ 72 h, nach Preis | FAIL | nur 24 Treffer, max. 21 €; 86 Treffer > 21 € aus dem Ende-Kontrolllauf fehlen |
-| 30 | Endet-in + Neu-Sortierung | `zollauktion suche gebraucht --endet-in 72 --sortierung neu --limit 100 --json` | bis 100 Treffer ≤ 72 h | FAIL | 0 Treffer, obwohl der Ende-Kontrolllauf 100 Treffer ≤ 72 h liefert |
+| 29 | Endet-in + Preis-Sortierung | `zollauktion suche gebraucht --endet-in 72 --sortierung preis --limit 100 --json` | bis 100 Treffer ≤ 72 h, nach Preis | OK (nach Fix d9c5ad2) | Live: 100 Treffer, max. 30,1 h, 13–40.925 €, aufsteigend, 86 Treffer > 21 € |
+| 30 | Endet-in + Neu-Sortierung | `zollauktion suche gebraucht --endet-in 72 --sortierung neu --limit 100 --json` | bis 100 Treffer ≤ 72 h | OK (nach Fix d9c5ad2) | Live: 100 Treffer, max. 30,1 h |
 | 31 | Endet-in Kontrolle | `zollauktion suche gebraucht --endet-in 72 --sortierung ende --limit 100 --json` | 100 Treffer ≤ 72 h | OK | 100 Treffer, max. 30,3 h |
 | 32 | Preis-Sortierung | `zollauktion suche Apple --kategorie Notebooks --sortierung preis --limit 100 --json` | aufsteigend | OK | 220 / 300 / 410 / 695 € |
 | 33 | Ende-Sortierung | `zollauktion suche Apple --kategorie Notebooks --sortierung ende --limit 100 --json` | aufsteigend | OK | 126840 / 206040 / 209640 / 454440 s |
@@ -87,29 +90,22 @@ und liefert zu wenige oder gar keine Treffer.
 | 60 | Strg+C | `timeout --preserve-status -s INT 2 zollauktion zeige Fahrrad` im Pseudo-TTY | Exit 130, kein Traceback | OK | `Abgebrochen.`, `COMMAND_EXIT_CODE="130"` |
 | 61 | Rate-Limit und Cache | `suche gebraucht --limit 100 --json` mit frischem Cache, dann erneut | ~1 Request/s, Cache 5 min | OK | erster Lauf 11,42 s (10 Seiten), zweiter 0,23 s; Cache-Dateien 0600 |
 | 62 | User-Agent und Query-Felder | lokaler Capture-Server, `ZOLLAUKTION_BASE_URL` | UA mit Repo-URL, Felder `n0/n2/s/n7/n6/n4/n1[]` | OK | `zollauktion/0.1.0 (+https://github.com/smlfg/zoll-auktion-cli)`; `n7=500`, `n6=74072`, `n4=2`, `s=11`, `n1[]=1130` |
-| 63 | Testsuite | `scratch/venv/bin/pytest -q` | grün | OK | `51 passed, 7 warnings in 54.32s` |
+| 63 | Testsuite | `scratch/venv/bin/pytest -q` | grün | OK | `55 passed, 8 warnings in 54.15s` (nach Fixes `d9c5ad2`, `cdd1fef`) |
 
-## Offene FAILs
+## Nachprüfung (keine offenen FAILs)
 
-1. **F1 – README-Schnellstart `zeige "Ssangyong Rexton"` (Doku).**
-   Die Auktion 988159 ist beendet und erscheint nicht mehr in der Suche; der
-   Befehl endet mit Exit 1. Das Werkzeug meldet den Fehler korrekt mit
-   nächstem Schritt, aber das README-Beispiel ist nicht mehr reproduzierbar.
-   Vorschlag: Beispiel auf eine aktuelle Auktion oder auf `zeige 988159`
-   (funktioniert, zeigt `(beendet)`) umstellen.
-2. **F2 – `--endet-in` + `--sortierung preis` (Code).**
-   `zollauktion suche gebraucht --endet-in 72 --sortierung preis --limit 100 --json`
-   liefert 24 Treffer (max. 21 €), obwohl der Kontrolllauf mit
-   `--sortierung ende` 100 Treffer ≤ 72 h liefert; 86 davon kosten mehr als
-   21 € und fehlen. Ursache: Vor dem clientseitigen Restzeitfilter werden nur
-   100 Treffer in der Preis-Sortierung geladen.
-3. **F3 – `--endet-in` + `--sortierung neu` (Code, gleiche Ursache).**
-   `zollauktion suche gebraucht --endet-in 72 --sortierung neu --limit 100 --json`
-   liefert 0 Treffer, obwohl 100 Auktionen ≤ 72 h enden. Vorschlag für F2/F3:
-   Bei gesetztem `--endet-in` immer mit `sortierung=ende` laden, danach
-   clientseitig filtern und erst dann die gewünschte Sortierung anwenden.
-   Zusätzlich fehlt eine Akzeptanztest-Abdeckung für diese Kombination mit
-   mehr als 100 Gesamttreffern.
+1. **F1 – README-Schnellstart (Doku), behoben in `cdd1fef`.**
+   Das README nutzt jetzt `zollauktion zeige 988159`; die ID funktioniert auch
+   bei beendeten Auktionen. Live erneut geprüft: Exit 0, `beendet: true`,
+   9.500,00 €, 70 Gebote. Die UX-Sitzung nennt Name und ID.
+2. **F2 – `--endet-in` + `--sortierung preis` (Code), behoben in `d9c5ad2`.**
+   Bei `--endet-in` wird nun zuerst nach Auktionsende geladen, dann der
+   Restzeitfilter angewendet und erst danach die gewünschte Sortierung. Live:
+   100 Treffer ≤ 72 h (max. 30,1 h), 13–40.925 €, aufsteigend, 86 Treffer
+   über 21 €. Regressionstest in `tests/test_search_sorting.py`.
+3. **F3 – `--endet-in` + `--sortierung neu` (Code), behoben in `d9c5ad2`.**
+   Live: 100 Treffer ≤ 72 h statt 0. Gleicher Regressionstest deckt beide
+   Sortierungen ab.
 
 ## Hinweise (keine FAILs)
 
